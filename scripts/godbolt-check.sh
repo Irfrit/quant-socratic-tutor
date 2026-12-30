@@ -10,13 +10,14 @@
 #   --compiler=g++|clang++|both        (default: g++)
 #   --std=c++20|c++23|c++26            (default: c++23)
 #   --arch=<march>                     (optional, e.g. native, znver3, skylake)
+#   --flags="<extra compiler flags>"   (optional; asm/mca modes, e.g. "-ffast-math")
 #   --exceptions                       (keep exceptions & RTTI in asm mode)
 #   --args="<runtime args>"            (arguments passed to binary in sanitize/tsan)
 
 set -euo pipefail
 
 if [ "$#" -lt 1 ]; then
-  echo "Usage: $0 <file.cpp> [--mode=asm|sanitize|tsan|mca|all] [--compiler=g++|clang++|both] [--std=c++23] [--arch=native] [--exceptions]" >&2
+  echo "Usage: $0 <file.cpp> [--mode=asm|sanitize|tsan|mca|all] [--compiler=g++|clang++|both] [--std=c++23] [--arch=native] [--flags=\"-ffast-math\"] [--exceptions]" >&2
   exit 1
 fi
 
@@ -34,6 +35,7 @@ STD="c++23"
 ARCH=""
 KEEP_EXCEPTIONS=0
 RUN_ARGS=""
+EXTRA_FLAGS=()
 
 for arg in "$@"; do
   case "$arg" in
@@ -41,6 +43,7 @@ for arg in "$@"; do
     --compiler=*) COMPILER="${arg#*=}" ;;
     --std=*) STD="${arg#*=}" ;;
     --arch=*) ARCH="${arg#*=}" ;;
+    --flags=*) read -r -a EXTRA_FLAGS <<< "${arg#*=}" ;;
     --exceptions) KEEP_EXCEPTIONS=1 ;;
     --args=*) RUN_ARGS="${arg#*=}" ;;
     *)
@@ -87,6 +90,7 @@ run_asm() {
   if [ "$KEEP_EXCEPTIONS" -eq 0 ]; then
     extra_flags+=(-fno-exceptions -fno-rtti)
   fi
+  extra_flags+=("${EXTRA_FLAGS[@]}")
   echo "=== ASM [$cc -std=$STD ${extra_flags[*]} ${ARCH_FLAGS[*]:-}] ==="
   "$cc" "-std=$STD" "${WARN_FLAGS[@]}" "${extra_flags[@]}" "${ARCH_FLAGS[@]}" "$SRC" -o "$asm_file"
   filter_asm "$asm_file"
@@ -131,6 +135,7 @@ run_mca() {
   fi
   local asm_file="$TMPDIR/${cc}_mca.s"
   local extra_flags=(-O3 -DNDEBUG -S -fno-asynchronous-unwind-tables -fno-exceptions -fno-rtti)
+  extra_flags+=("${EXTRA_FLAGS[@]}")
   echo "=== LLVM-MCA THROUGHPUT [$cc -std=$STD ${ARCH_FLAGS[*]:-}] ==="
   "$cc" "-std=$STD" "${extra_flags[@]}" "${ARCH_FLAGS[@]}" "$SRC" -o "$asm_file"
   llvm-mca -timeline=false "$asm_file" | head -n 45

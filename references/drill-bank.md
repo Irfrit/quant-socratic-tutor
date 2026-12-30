@@ -43,6 +43,33 @@ only the probing question first!
 - **Probe:** *"An order-book callback interface takes `std::function<void(const Fill&)>`. A developer captures 5 pointers/counters by value in the lambda. What happens on every single call site constructing that `std::function`?"*
 - **Hidden Trap:** Exceeding `std::function`'s small-buffer optimization (SBO, typically 16–32 bytes depending on libstdc++/libc++) triggers a **heap `new`/`delete` allocation** plus an indirect call through a type-erased manager pointer. Fix: template callable, non-owning `function_ref` (C++26), or compile-time policy.
 
+### Drill C5 — Floating-Point Drift, Kahan & `-ffast-math` (L2–L4)
+- **Snippet:**
+  ```cpp
+  #include <vector>
+
+  double naive_sum(const std::vector<double>& xs) {
+      double s = 0.0;
+      for (double x : xs) s += x;
+      return s;
+  }
+
+  double kahan_sum(const std::vector<double>& xs) {
+      double s = 0.0, c = 0.0;
+      for (double x : xs) {
+          double y = x - c;
+          double t = s + y;
+          c = (t - s) - y;
+          s = t;
+      }
+      return s;
+  }
+  ```
+- **Probe:** *"A backtest sums 10M mixed-sign `double` increments with `naive_sum`. Separately, `(1e9 + 1e-12) - 1e9` returns `0.0`. And building with `-O3 -ffast-math` makes `kahan_sum` as fast as `naive_sum` while changing the 6th significant digit. Explain all three, and which build do you trust for PnL?"*
+- **Hidden Trap:** `double` has a 53-bit significand: `ulp(1e9) ≈ 1.19e-7`, so `1e-12` is below half an ulp and vanishes on the add — compute the fee directly (`notional * rate`) or use scaled `int64_t` ticks. FP addition is non-associative, so naive sequential sums carry O(n·ε) worst-case error (≈√n·ε for random signs). Kahan recovers low bits via `c = (t - s) - y` at ~4 flops/element. `-ffast-math` enables `-fassociative-math`, so the compiler legally reassociates/vectorizes both loops (`addpd`) and algebraically folds Kahan's `(t - s) - y` compensation to zero; `-ffinite-math-only` additionally deletes `std::isfinite`/NaN checks. Trust the IEEE-precise build for PnL; for SIMD speed, sum 4–8 independent accumulators in a fixed order or use pairwise summation.
+- **Verify:** `scripts/godbolt-check.sh kahan.cpp --mode=asm --compiler=both`, then repeat with `--flags="-ffast-math"` — watch `kahan_sum` collapse into the same vectorized loop as `naive_sum`.
+- **Devil's Advocate:** *"If Kahan is ~4× slower and `-ffast-math` is off-limits, how do you make the 10M-element sum both fast and accurate — and why does a fixed 4-way unroll stay deterministic across runs?"* (Multiple SIMD-friendly accumulators in fixed order, or pairwise tree reduction; determinism holds because the summation order is fixed in code.)
+
 ---
 
 ## 2. Concurrency & C++ Memory Model

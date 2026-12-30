@@ -38,6 +38,13 @@ engineering references and empirical compiler/hardware verification.
   - **CppCon / C++Now / Meeting C++ / Core C++ / CppNorth:** Carl Cook (*When a Microsecond Is an Eternity*), David Gross (*Low Latency C++ in Trading Systems*), Fedor Pikus (*C++ Atomics, from Basic to Advanced*, *Branchless Programming*), Matt Godbolt (*What Has My Compiler Done for Me Lately?*), Chandler Carruth (*Efficiency with Algorithms, Performance with Data Structures*), Timur Doumler (*Undefined Behavior / Lifetime*), Herb Sutter, Andreas Fertig, Hans Boehm (*Can Seqlocks Get Along with Programming Language Memory Models?*), Paul McKenney (*Is Parallel Programming Hard, And, If So, What Can You Do About It?* / `perfbook`).
   - Blogs: `preshing.com` (Jeff Preshing on memory ordering & lock-free), `1024cores.net` (Dmitry Vyukov on lock-free queues), `quuxplusone.github.io/blog` (Arthur O'Dwyer), `lemire.me` (Daniel Lemire on SIMD/parsing), `rigtorp.se` (Erik Rigtorp on SPSC/low-latency C++).
 
+### Floating-Point & Numerical Computing
+- **IEEE 754-2019** standard; `en.cppreference.com/w/cpp/numeric/math` (`std::fma`, `std::isfinite`, `std::numeric_limits`).
+- **David Goldberg — *What Every Computer Scientist Should Know About Floating-Point Arithmetic*** (ACM Computing Surveys, 1991; updated web edition).
+- **William Kahan** — *How Futile are Mindless Assessments of Roundoff in Floating-Point Computation?* and his lecture notes on summation.
+- **Nick Higham — *Accuracy and Stability of Numerical Algorithms*** (2nd ed.) for error analysis, summation, and FMA.
+- **Python docs** — `math.fsum` (exact summation) and `decimal` module; `math.sumprod` for accurate dot products.
+
 ### CPU Microarchitecture, Linux & Low-Latency Networking
 - Denis Bakhvalov — *Performance Analysis and Tuning on Modern CPUs* & `easyperf.net`.
 - Brendan Gregg — *Systems Performance* (2nd ed.) & `brendangregg.com`.
@@ -91,6 +98,7 @@ If a learner states any of these, probe them until they see why it fails:
 2. **`std::map` or `std::list` is best for a limit order book because insert/erase is O(log N) / O(1).** (Misleading: per-node heap allocation + pointer chasing destroys L1/L2 cache locality; flat arrays/pools/intrusive lists beat `std::map` dramatically at real book depths.)
 3. **`std::shared_ptr` is thread-safe.** (Half-truth: only the control-block refcount is atomic; concurrent reads/writes to the same `shared_ptr` instance or the pointee are data races—plus atomic refcount traffic causes cache-line bouncing.)
 4. **A seqlock reader using plain `memcpy` is fine if you check the sequence counter afterward.** (UB under the C++ memory model: a data race on non-atomic objects is UB even if you discard the torn value; see Boehm's paper.)
-5. **`double` is fine for financial prices.** (False for matching/accounting: `0.1 + 0.2 != 0.3` breaks price-level hashing/equality and accumulates drift; use scaled `int64_t` integer ticks.)
+5. **`double` is fine for financial prices.** (False for matching/accounting: `0.1 + 0.2 != 0.3` breaks price-level hashing/equality and accumulates drift; use scaled `int64_t` integer ticks. `double` is acceptable for signals, volatility, and statistics, never for money or price keys.)
 6. **Pandas `.apply()` is vectorized.** (False: `.apply()` is a Python loop over rows/Series; true vectorization stays in C/Rust/SIMD loops via NumPy or Polars expressions.)
 7. **Benchmarking with `std::chrono` around a loop in `-O2` proves a speedup.** (Dangerous: without `DoNotOptimize`/`ClobberMemory`, warmup, realistic data, core pinning, and `perf stat` counters, compilers fold away work or branch predictors lie.)
+8. **`-ffast-math` is a free performance win.** (False for correctness-sensitive code: it implies `-ffinite-math-only` (NaN/Inf checks deleted), `-fno-signed-zeros`, and `-fassociative-math` (reassociates float ops, vectorizes reductions, destroys Kahan compensation), so results change and can differ across compilers/flags.)

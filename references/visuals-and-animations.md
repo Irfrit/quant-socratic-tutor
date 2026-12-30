@@ -11,6 +11,14 @@ legible without lecturing.
 When `html_preview` and `html_render` are available (e.g., T3 Code), build a
 self-contained inline HTML widget (`<style>` + `<script>`, zero external CDNs).
 
+**Host capability check:** `html_preview`/`html_render` are T3 Code tools. If
+the current harness has no HTML preview tool (Codex CLI, Claude Code, Gemini
+CLI, a plain terminal), do NOT pretend to render a widget and do NOT dump raw
+HTML into chat: write a self-contained `.html` file into the scratch/workspace
+directory and give its path (or link) for the user to open in a browser, or drop
+straight to Tier 3 ASCII/Mermaid. Tier 2 `.mp4` export works anywhere `ffmpeg`
+is installed.
+
 ### Strict Host Layout & Theme Rules
 - **Fluid width:** Designed cleanly for ~728px desktop and ~360px mobile.
 - **Transparent outer page:** No outer page background, wrapper card, outer
@@ -79,7 +87,7 @@ Use Tier 2 when the user explicitly asks for a video (`"make a video"`, `"animat
 
 ## 3. Tier 3 (Fallback): Compact ASCII & Mermaid Diagrams
 
-When `html_render` is unavailable (e.g., plain CLI terminal), use crisp, tight ASCII layouts or Mermaid flow/sequence diagrams.
+When `html_render` is unavailable (e.g., plain CLI terminal), use crisp, tight ASCII layouts or Mermaid flow/sequence diagrams — unless the user can open a generated `.html` file in a browser (see the host capability check above).
 
 **Example — 64B Cache Line Layout (ASCII):**
 ```text

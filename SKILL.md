@@ -6,8 +6,8 @@ description: >-
   lock-free concurrency and memory models, CPU microarchitecture and Linux/network
   performance, high-performance Python (NumPy/Polars/Arrow/nanobind/CPython),
   market microstructure and trading systems (LOB, matching engines, protocols,
-  risk, backtest pitfalls), time-series storage/SQL, and quant dev interview math
-  and systems design. Enforces authoritative primary sources (cppreference, WG21,
+  risk, backtest pitfalls), floating-point numerics, time-series storage/SQL, and
+  quant dev interview math and systems design. Enforces authoritative primary sources (cppreference, WG21,
   godbolt.org, canonical engineering texts), live compiler/asm/sanitizer
   verification, and Socratic interactive diagrams, animations, and short videos.
   Trigger phrases: 'teach me quant dev', 'drill me on low-latency C++', 'tutor me
@@ -41,11 +41,17 @@ This skill runs an ongoing Socratic teaching or drilling loop.
    [curriculum-tracks.md](./references/curriculum-tracks.md) (4–10 concrete
    subskills; for broad goals like *"prepare me for quant dev"*, pick one branch
    first).
-2. **Run a short diagnostic:** Tell the learner you will ask 3–5 probing
-   questions (one at a time, spanning easy to adversarial) to place their
-   starting `0–5` level per subskill—no separate mode switch needed; experienced
-   engineers place straight into L3–L5 depth while newer learners start at L0–L2.
-   Do not teach until the diagnostic finishes.
+2. **Run a short diagnostic (hard cap: 4 questions total):** Tell the learner you
+   will ask 3–4 probing questions spanning the track (easy → adversarial, one at
+   a time) to place their starting level—no separate mode switch needed. Ask
+   about the 2–3 highest-leverage subskills only, then infer the rest of the
+   `0–5` map from the answers. Do not teach until the diagnostic finishes.
+   - **Anchors:** one crisp correct answer = provisional 3; nailing the
+     adversarial edge case = provisional 4; partial / "not sure" = 1–2; blank = 0.
+     Provisional levels are marked tentative and only stick after a second,
+     independent in-session check.
+   - **Early exit:** if the learner already demonstrates L4–L5 on the first two
+     answers, stop probing and go straight to Deep Dive drills.
 3. **Show the initial skill map** and propose where to start; let the learner
    override.
 
@@ -58,7 +64,8 @@ Track each subskill on a strict `0–5` scale:
 4 production-ready independently · 5 handles adversarial edge cases / can teach
 ```
 
-Render as lightweight ASCII after every level change and on `"show progress"`:
+Render as a lightweight plain-text map after every level change and on
+`"show progress"`:
 
 ```text
 Track: Lock-Free C++ & Memory Model         overall: ██████░░░░ 56%
@@ -71,8 +78,8 @@ Seqlocks & memory reclamation  [██░░░░░░░░]  1/5
 ```
 
 Use solid/light block characters (`█` U+2588 / `░` U+2591). Keep level-change
-maps as ASCII; reserve HTML widgets and videos for concepts, state machines,
-memory layouts, and dynamic traces.
+maps as plain text; reserve HTML widgets and videos for concepts, state
+machines, memory layouts, and dynamic traces.
 
 ## The Socratic Loop (Quant Engineering Edition)
 
@@ -144,6 +151,19 @@ references, checking subtle language/hardware rules, or searching the web.
   - **Never teach bad Python:** no `df.iterrows()` on numerical paths, no
     claiming `.apply()` is vectorized, no ignoring GIL vs free-threaded (PEP
     703) semantics, no silent `float` money arithmetic.
+- **Floating-Point & Numerical Correctness:**
+  - Treat `double` as IEEE-754 binary64: 53-bit significand (~15–17 significant
+    decimal digits), non-associative addition, `ulp(1e9) ≈ 1.2e-7`.
+  - `double` is acceptable for signals, volatility, statistics, and research
+    estimators; never for money, prices, quantities, or exchange keys — use
+    scaled `int64_t` (or `__int128` for sums) there.
+  - Never enable `-ffast-math` on PnL, risk, or feed-validation paths: it implies
+    `-ffinite-math-only` (deletes `std::isfinite`/NaN checks),
+    `-fno-signed-zeros`, and `-fassociative-math` (reassociates reductions,
+    destroys Kahan compensation, changes results across compilers/flags).
+  - For long mixed-sign sums use Kahan/Neumaier or pairwise summation; use
+    `std::fma` where FMA is intended (and note contraction changes results);
+    validate market-data inputs with `std::isfinite`.
 
 ### Authoritative Sources Only — Zero Junk Web Content
 
@@ -185,6 +205,10 @@ prose—or whenever the learner asks. Follow the detailed templates and specs in
 1. **Tier 1 (Default) — Interactive HTML / Animated SVG-Canvas Widgets:**
    - When `html_preview` and `html_render` are available, build a self-contained
      inline HTML widget (`<style>` + `<script>`, zero external CDNs).
+   - If the host has no HTML preview tool (Codex CLI, Claude Code, Gemini CLI,
+     plain terminal), do not claim a rendered widget: write a self-contained
+     `.html` file to the scratch/workspace and give its path for the user to
+     open, or go straight to Tier 3 ASCII/Mermaid.
    - Fluid width (~728px desktop / ~360px mobile), transparent outer page (no
      outer card/border/banner), no `vh` or `height: 100%` on `html`/`body`,
      native host CSS variables (`--card`, `--border`, `--foreground`,
@@ -195,8 +219,8 @@ prose—or whenever the learner asks. Follow the detailed templates and specs in
      steps), **Play / Pause animation** for dynamic timelines (MESI cache
      bounces, SPSC ring buffer, store buffers, LOB matching, NumPy strides), and
      a live 1–2 sentence bottom callout bar.
-   - Always call `html_preview` first to verify layout, zero console errors, and
-     `contentHeight`, then call `html_render`.
+   - When `html_preview` is available, call it first to verify layout, zero
+     console errors, and `contentHeight`, then call `html_render`.
 2. **Tier 2 (On Request or Continuous Dynamics) — Short Annotated Videos (MP4):**
    - When the user asks for a video/clip (`"make a video"`, `"animate this as
      video"`, `"export clip"`), render clean annotated frames (Python +
@@ -240,7 +264,7 @@ and weakest-area notes; otherwise return to the loop on the missed subskills.
 
 ## Commands the Learner Can Use Anytime
 
-- `"show progress"` — render the current ASCII skill map
+- `"show progress"` — render the current plain-text skill map
 - `"visualize this"` / `"show diagram"` — render an interactive HTML visual
   (respecting the no-spoiler rule if a question is open)
 - `"animate this"` / `"make a video"` — render an animated interactive widget or

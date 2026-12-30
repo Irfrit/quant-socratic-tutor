@@ -17,7 +17,7 @@ Instead of lecturing or pasting outdated web snippets, it teaches through probin
 
 Full two-level skill trees (`Core L1–L3` → `Deep Dive L4–L5`) live in [references/curriculum-tracks.md](references/curriculum-tracks.md):
 
-1. **Modern & Low-Latency C++ (C++20 / C++23 / C++26)** — object lifetime/UB, `std::span`/`std::bit_cast`/`std::expected`, concepts/CRTP/deducing `this`, arenas/flat containers, branchless & SIMD, reading assembly & ABI layout.
+1. **Modern & Low-Latency C++ (C++20 / C++23 / C++26)** — object lifetime/UB, `std::span`/`std::bit_cast`/`std::expected`, concepts/CRTP/deducing `this`, arenas/flat containers, branchless & SIMD, floating-point numerics (IEEE-754 rounding, Kahan summation, `-ffast-math` traps), reading assembly & ABI layout.
 2. **Concurrency, C++ Memory Model & Lock-Free Systems** — happens-before, `relaxed`/`acquire`/`release`/`seq_cst`, store buffers (x86-TSO vs ARM64), MESI false sharing, SPSC/MPMC ring buffers, seqlock UB, ABA & hazard pointers/EBR.
 3. **Computer Architecture, Linux Internals & Low-Latency Networking** — OoO pipelines, TMA, L1/L2/L3/TLB/hugepages, `isolcpus`/IRQ affinity, `perf`, tail latency & coordinated omission, UDP multicast & kernel bypass concepts.
 4. **High-Performance & Production Python** — CPython object model, PEP 659/703, NumPy strides & views, Polars/Arrow zero-copy, `nanobind` C++ FFI, profiling (`dis`, `tracemalloc`, `py-spy`), backtest hygiene.
@@ -29,7 +29,7 @@ Full two-level skill trees (`Core L1–L3` → `Deep Dive L4–L5`) live in [ref
 
 ## Core Design Principles
 
-- **Strict Socratic Loop:** One question per turn, no spoilers, devil's advocate challenges on right answers, narrow counterexamples on wrong answers, and strict `0–5` mastery progression with unannounced spaced review.
+- **Strict Socratic Loop:** One question per turn, no spoilers, devil's advocate challenges on right answers, narrow counterexamples on wrong answers, and strict `0–5` mastery progression with unannounced spaced review. A hard-capped **3–4 question diagnostic** places starting levels (inferring untouched subskills), and a level only sticks after two independent checks.
 - **5 Quant Drill Modes** ([references/drill-bank.md](references/drill-bank.md)):
   1. *Predict the Assembly (Godbolt Drill)*
   2. *Spot the UB / Race / Latency Bug*
@@ -38,9 +38,15 @@ Full two-level skill trees (`Core L1–L3` → `Deep Dive L4–L5`) live in [ref
   5. *Market Microstructure & Quant Scenarios*
 - **Authoritative Sources Only** ([references/trusted-sources.md](references/trusted-sources.md)): Grounds everything in `en.cppreference.com`, WG21 papers, `godbolt.org`, `cppinsights.io`, `alive2.llvm.org`, `uops.info`, `easyperf.net`, `docs.python.org`, official exchange specs, and canonical engineering texts. Actively bans junk sources (GeeksforGeeks, W3Schools, Tutorialspoint, cplusplus.com, clickbait SEO posts) and debunks common C++/Python/HFT myths.
 - **3-Tier Socratic Visuals & Videos** ([references/visuals-and-animations.md](references/visuals-and-animations.md)):
-  - **Tier 1:** Self-contained interactive HTML/SVG/Canvas widgets (`html_preview` → `html_render`) with Play/Pause animation, step controls, and `Broken/Naive` vs `Fixed/Low-Latency` toggles (MESI false sharing, SPSC/store buffers, LOB matching, AoS vs SoA, NumPy strides, tick-to-trade tail latency).
+  - **Tier 1:** Self-contained interactive HTML/SVG/Canvas widgets (`html_preview` → `html_render` on hosts that provide them, e.g. T3 Code) with Play/Pause animation, step controls, and `Broken/Naive` vs `Fixed/Low-Latency` toggles (MESI false sharing, SPSC/store buffers, LOB matching, AoS vs SoA, NumPy strides, tick-to-trade tail latency). On terminal harnesses (Codex CLI, Claude Code, Gemini CLI) it writes a standalone `.html` file or falls back to Tier 3 rather than pretending to render.
   - **Tier 2:** Short annotated `.mp4` explainer clips via Python + `ffmpeg` on request (`"make a video"`).
   - **Tier 3:** Crisp Mermaid and ASCII fallbacks for terminal-only sessions.
+
+---
+
+## Example Session
+
+See [examples/example-session.md](examples/example-session.md) for an annotated transcript: a 3-question diagnostic that produces a provisional `0–5` map, an SPSC false-sharing drill with a no-spoiler probing visual, a narrowed wrong answer, and a level raised only after two independent checks.
 
 ---
 
@@ -54,6 +60,9 @@ Full two-level skill trees (`Core L1–L3` → `Deep Dive L4–L5`) live in [ref
 # Run ASan + UBSan or ThreadSanitizer on a live C++23 drill
 ./scripts/godbolt-check.sh spsc.cpp --mode=sanitize --compiler=clang++
 ./scripts/godbolt-check.sh spsc.cpp --mode=tsan --compiler=clang++
+
+# Pass extra flags to asm/mca modes (e.g. watch -ffast-math destroy Kahan summation)
+./scripts/godbolt-check.sh kahan.cpp --mode=asm --compiler=both --flags="-ffast-math"
 ```
 
 ### 2. Python Bytecode, Timing, Allocation & NumPy Layout Checker (`scripts/py-perf-check.py`)
@@ -91,7 +100,7 @@ Once active in a conversation, you can say at any time:
 
 | Command | Action |
 | :--- | :--- |
-| `"show progress"` | Render the current `0–5` ASCII skill map |
+| `"show progress"` | Render the current `0–5` plain-text skill map |
 | `"visualize this"` / `"show diagram"` | Render a Socratic interactive HTML diagram (no spoilers while a question is open) |
 | `"animate this"` / `"make a video"` | Render an animated interactive widget or export an `.mp4` clip |
 | `"godbolt"` / `"show asm"` | Run `scripts/godbolt-check.sh` on the current C++ snippet |
@@ -116,6 +125,8 @@ quant-socratic-tutor/
 ├── scripts/
 │   ├── godbolt-check.sh
 │   └── py-perf-check.py
+├── examples/
+│   └── example-session.md
 ├── README.md
 └── LICENSE
 ```

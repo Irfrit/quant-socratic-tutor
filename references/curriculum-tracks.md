@@ -1,8 +1,9 @@
 # Quant Developer & Low-Latency C++ Curriculum Tracks
 
 Use these 2-level trees to scope a tutoring session cleanly into 4–10 concrete
-subskills. The diagnostic places each subskill directly on the `0–5` scale,
-mapping naturally onto **Core (L1–L3)** vs. **Deep Dive (L4–L5)** depth.
+subskills. The opening 3–4 question diagnostic infers starting levels on the
+`0–5` scale; the columns below describe depth, mapping naturally onto
+**Core (L1–L3)** vs. **Deep Dive (L4–L5)**.
 
 ---
 
@@ -16,11 +17,14 @@ mapping naturally onto **Core (L1–L3)** vs. **Deep Dive (L4–L5)** depth.
 | **Memory Layout & Allocators** | Struct padding/alignment, `std::vector::reserve`, AoS vs SoA | Custom arenas/pools/slab allocators, PMR pitfalls (virtual call overhead), intrusive containers, `std::flat_map` / open-addressing hash tables |
 | **Branchless Code & SIMD** | Conditional move (`cmov`), branch misprediction penalty, compiler auto-vectorization | `[[likely]]`/`[[unlikely]]`, branchless binary search / Eytzinger layout, AVX2/AVX-512 intrinsics, `std::simd`, avoiding lane-crossing/gather traps |
 | **Reading Assembly & Codegen** | Compiler Explorer (`godbolt.org`), `-O3` vs `-O0`, inlining, DCE | Reading x86-64/ARM64 hot loops, `llvm-mca` port pressure & throughput, pointer aliasing (`__restrict`), LTO / PGO / BOLT |
+| **Floating-Point & Numerical Correctness** | IEEE-754 binary64 rounding & `ulp`, `double` for signals/stats vs scaled `int64_t` for prices/qty, `std::isfinite` at feed boundaries | Catastrophic cancellation, Kahan/Neumaier vs pairwise summation, FMA (`std::fma`, contraction), `-ffast-math` / `-ffinite-math-only` breaking NaN checks & reassociating reductions |
 
 **Sample Diagnostic Probes:**
 - *Easy:* Why can `std::vector<Order>` push_back invalidate references, and how does `reserve()` help without eliminating all bugs?
 - *Medium:* Why is `reinterpret_cast<uint64_t&>(double_val)` UB in C++, and what assembly does `std::bit_cast<uint64_t>(double_val)` emit on x86-64?
 - *Hard:* You pass a 24-byte trivially copyable struct by value vs a 16-byte struct with a user-declared destructor on Linux SysV x86-64 ABI. Which passes in registers, and why?
+- *Numerics (medium):* You compute a fee as `(notional + fee) - notional` in `double` with `notional = 1e9` and `fee = 1e-12`; the fee comes back as `0`. Why, and how do you compute it safely?
+- *Numerics (hard):* Your backtest sums 10M mixed-sign `double` increments. `-O3` and `-O3 -ffast-math` return different 6th significant digits and the fast build runs 4× faster. Explain both observations, and which build do you trust for PnL?
 
 ---
 
