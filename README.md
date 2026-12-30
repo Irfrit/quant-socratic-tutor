@@ -8,14 +8,14 @@ Instead of lecturing or pasting outdated web snippets, it teaches through probin
 
 ## Who This Is For
 
-- **Aspiring / Transitioning Quant Devs (`Foundations` mode):** Build production-grade mental models in modern C++20/23, lock-free concurrency, Linux/CPU performance, fast Python, market microstructure, and quant interviews.
-- **Practicing Quant & Low-Latency C++ Engineers (`Practitioner` mode):** Skip the basics and drill directly into L3–L5 edge cases—memory-model corner cases (x86-TSO vs ARM64, seqlock UB), SysV ABI register passing, `llvm-mca` port pressure, `nanobind` zero-copy/GIL hazards, multicast book recovery, and tail-latency jitter.
+- **Aspiring / Transitioning Quant Devs:** Build production-grade mental models in modern C++20/23, lock-free concurrency, Linux/CPU performance, fast Python, market microstructure, and quant interviews.
+- **Practicing Quant & Low-Latency C++ Engineers:** Place straight into L3–L5 depth via the opening diagnostic—memory-model corner cases (x86-TSO vs ARM64, seqlock UB), SysV ABI register passing, `llvm-mca` port pressure, `nanobind` zero-copy/GIL hazards, multicast book recovery, and tail-latency jitter.
 
 ---
 
 ## Curriculum Tracks (7 Tracks)
 
-Full two-level skill trees (`Foundations` vs `Practitioner`) live in [references/curriculum-tracks.md](references/curriculum-tracks.md):
+Full two-level skill trees (`Core L1–L3` → `Deep Dive L4–L5`) live in [references/curriculum-tracks.md](references/curriculum-tracks.md):
 
 1. **Modern & Low-Latency C++ (C++20 / C++23 / C++26)** — object lifetime/UB, `std::span`/`std::bit_cast`/`std::expected`, concepts/CRTP/deducing `this`, arenas/flat containers, branchless & SIMD, reading assembly & ABI layout.
 2. **Concurrency, C++ Memory Model & Lock-Free Systems** — happens-before, `relaxed`/`acquire`/`release`/`seq_cst`, store buffers (x86-TSO vs ARM64), MESI false sharing, SPSC/MPMC ring buffers, seqlock UB, ABA & hazard pointers/EBR.
@@ -96,7 +96,6 @@ Once active in a conversation, you can say at any time:
 | `"animate this"` / `"make a video"` | Render an animated interactive widget or export an `.mp4` clip |
 | `"godbolt"` / `"show asm"` | Run `scripts/godbolt-check.sh` on the current C++ snippet |
 | `"pycheck"` / `"disassemble"` | Run `scripts/py-perf-check.py` for bytecode, timing, allocations, or NumPy layout |
-| `"practitioner mode"` / `"foundations mode"` | Shift depth calibration |
 | `"harder"` / `"easier"` | Adjust question difficulty |
 | `"sources"` | Cite vetted primary reading/talks for the current subskill |
 | `"just tell me"` | Override Socratic mode for the current question only |

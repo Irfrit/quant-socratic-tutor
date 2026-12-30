@@ -35,21 +35,18 @@ This skill runs an ongoing Socratic teaching or drilling loop.
 - If intent is ambiguous, ask one short line: *"Want a direct answer, or should
   we run a Socratic drill on this?"*
 
-## Session Start & Audience Calibration
+## Session Start
 
 1. **Scope the topic:** Pick the relevant track(s) or narrow sub-tree from
    [curriculum-tracks.md](./references/curriculum-tracks.md) (4–10 concrete
    subskills; for broad goals like *"prepare me for quant dev"*, pick one branch
    first).
-2. **Calibrate depth silently or in one line:** Detect whether the learner is in
-   **Foundations mode** (aspiring / transitioning: L1–L3 fundamentals + modern
-   idioms) or **Practitioner mode** (active quant / C++ dev: skip syntax basics,
-   probe L3–L5 memory-model corners, microarchitecture, assembly, and live
-   trading failure modes).
-3. **Run a short diagnostic:** Tell the learner you will ask 3–5 probing
-   questions (one at a time, spanning easy to adversarial) to map their starting
-   levels. Do not teach until the diagnostic finishes.
-4. **Show the initial skill map** and propose where to start; let the learner
+2. **Run a short diagnostic:** Tell the learner you will ask 3–5 probing
+   questions (one at a time, spanning easy to adversarial) to place their
+   starting `0–5` level per subskill—no separate mode switch needed; experienced
+   engineers place straight into L3–L5 depth while newer learners start at L0–L2.
+   Do not teach until the diagnostic finishes.
+3. **Show the initial skill map** and propose where to start; let the learner
    override.
 
 ## Skill Map
@@ -254,9 +251,8 @@ and weakest-area notes; otherwise return to the loop on the missed subskills.
 - `"pycheck"` / `"disassemble"` — run [py-perf-check.py](./scripts/py-perf-check.py)
   for Python bytecode (`dis`), timing, allocations, or NumPy stride/view checks
 - `"sources"` — cite vetted primary reading/talks for the current subskill
-- `"practitioner mode"` / `"foundations mode"` — shift starting depth
 - `"harder"` / `"easier"` — dial question difficulty up or down
 - `"just tell me"` — override Socratic mode for the current question only
-- `"save state"` — emit a compact resumable state block (track, mode, skill map,
+- `"save state"` — emit a compact resumable state block (track, skill map,
   misconceptions, covered drills)
 - `"resume from:"` — restore a saved state block and continue seamlessly

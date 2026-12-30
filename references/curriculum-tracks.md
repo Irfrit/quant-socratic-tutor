@@ -1,14 +1,14 @@
 # Quant Developer & Low-Latency C++ Curriculum Tracks
 
 Use these 2-level trees to scope a tutoring session cleanly into 4–10 concrete
-subskills. Calibrate entry depth using the **Foundations (Aspiring)** vs.
-**Practitioner (Active Quant / Senior C++)** markers.
+subskills. The diagnostic places each subskill directly on the `0–5` scale,
+mapping naturally onto **Core (L1–L3)** vs. **Deep Dive (L4–L5)** depth.
 
 ---
 
 ## Track 1: Modern & Low-Latency C++ (C++20 / C++23 / C++26)
 
-| Subskill | Foundations (L1–L3) | Practitioner / Deep Dive (L4–L5) |
+| Subskill | Core (L1–L3) | Deep Dive (L4–L5) |
 | :--- | :--- | :--- |
 | **Object Model, Lifetime & UB** | Value categories (lvalue/prvalue/xvalue), RAII, Rule of 0/5, strict aliasing basics | `std::start_lifetime_as`, implicit-lifetime types, provenance, `std::launder`, `std::bit_cast` vs `memcpy`, signed overflow codegen |
 | **Zero-Overhead Abstractions** | `std::span`, `std::string_view`, `constexpr`/`consteval`, `std::expected` vs exceptions | Exception-table / cold-path layout vs `std::expected`, `[[no_unique_address]]`, EBO, ABI register-passing rules (SysV AMD64) |
@@ -26,7 +26,7 @@ subskills. Calibrate entry depth using the **Foundations (Aspiring)** vs.
 
 ## Track 2: Concurrency, C++ Memory Model & Lock-Free Systems
 
-| Subskill | Foundations (L1–L3) | Practitioner / Deep Dive (L4–L5) |
+| Subskill | Core (L1–L3) | Deep Dive (L4–L5) |
 | :--- | :--- | :--- |
 | **C++ Memory Model & Happens-Before** | Data race = UB, `std::atomic` basics, why `volatile` is NOT synchronization | Modification order, coherence rules (read-read/write-write), release sequences, `std::atomic_thread_fence` vs atomic ops |
 | **Memory Orderings & Hardware Models** | `relaxed`, `acquire`, `release`, `acq_rel`, `seq_cst` | x86-TSO store-buffer reordering (StoreLoad) vs ARM64 weak ordering (`ldar`/`stlr`/`dmb`), why `seq_cst` emits `mfence`/`lock xchg` |
@@ -44,7 +44,7 @@ subskills. Calibrate entry depth using the **Foundations (Aspiring)** vs.
 
 ## Track 3: Computer Architecture, Linux Internals & Low-Latency Networking
 
-| Subskill | Foundations (L1–L3) | Practitioner / Deep Dive (L4–L5) |
+| Subskill | Core (L1–L3) | Deep Dive (L4–L5) |
 | :--- | :--- | :--- |
 | **CPU Pipeline & OoO Execution** | Instruction pipelining, branch prediction, ILP, dependency chains | Front-end vs back-end stalls, ROB/RS limits, Top-Down Microarchitecture Analysis (TMA), store-to-load forwarding stalls |
 | **Caches, TLB & Virtual Memory** | L1/L2/L3 latency ladder, page tables, TLB misses, page faults | Hugepages (2MiB/1GiB, THP pitfalls vs explicit `hugetlbfs`), `mlockall`, NUMA local vs remote access, hardware prefetchers |
@@ -61,7 +61,7 @@ subskills. Calibrate entry depth using the **Foundations (Aspiring)** vs.
 
 ## Track 4: High-Performance & Production Python (Research → Production)
 
-| Subskill | Foundations (L1–L3) | Practitioner / Deep Dive (L4–L5) |
+| Subskill | Core (L1–L3) | Deep Dive (L4–L5) |
 | :--- | :--- | :--- |
 | **CPython Internals & Object Model** | Dynamic dispatch cost, `PyObject` overhead, `slots=True`, refcounting + cyclic GC | Specializing adaptive interpreter (PEP 659), bytecode inspection (`dis`), GIL mechanics vs free-threaded Python (PEP 703), arena/pymalloc fragmentation |
 | **NumPy, Memory Layout & Vectorization** | `ndarray` dtype/shape/strides, broadcasting, views vs copies | C-order vs F-order cache misses, `np.lib.stride_tricks` hazards, reducing temporary array allocations, Numba/Cython vs pure NumPy tradeoffs |
@@ -78,7 +78,7 @@ subskills. Calibrate entry depth using the **Foundations (Aspiring)** vs.
 
 ## Track 5: Market Microstructure, Trading Systems & Financial Plumbing
 
-| Subskill | Foundations (L1–L3) | Practitioner / Deep Dive (L4–L5) |
+| Subskill | Core (L1–L3) | Deep Dive (L4–L5) |
 | :--- | :--- | :--- |
 | **Limit Order Books (LOB) & Matching** | Bids/asks, spread, midprice, microprice, price-time (FIFO) priority | Pro-rata vs FIFO matching, top-of-book allocation, iceberg/hidden/pegged orders, L1/L2/L3 (MBO) book data structures & integer fixed-point ticks |
 | **Order Types, TIF & Execution Mechanics** | Limit, market, IOC, FOK, GTC, post-only / maker-taker fees | Self-trade prevention (STP), cancel-replace priority loss vs size reduction, auction crosses (open/close), queue position estimation |
@@ -96,7 +96,7 @@ subskills. Calibrate entry depth using the **Foundations (Aspiring)** vs.
 
 ## Track 6: Quant Math, Probability & Systems Design Interviews
 
-| Subskill | Foundations (L1–L3) | Practitioner / Deep Dive (L4–L5) |
+| Subskill | Core (L1–L3) | Deep Dive (L4–L5) |
 | :--- | :--- | :--- |
 | **Discrete Probability & Expectation** | Linearity of expectation, indicator variables, symmetry, conditional expectation | First-step analysis, coupon collector, order statistics, expected hitting times |
 | **Markov Chains & Martingales** | Transition matrices, gambler's ruin, fair-game intuition | Optional stopping theorem (and when its conditions FAIL!), reflection principle, random walks with barriers |
@@ -112,7 +112,7 @@ subskills. Calibrate entry depth using the **Foundations (Aspiring)** vs.
 
 ## Track 7: Time-Series Data, Storage & SQL for Quant Systems
 
-| Subskill | Foundations (L1–L3) | Practitioner / Deep Dive (L4–L5) |
+| Subskill | Core (L1–L3) | Deep Dive (L4–L5) |
 | :--- | :--- | :--- |
 | **Indexing & Query Plans** | B-tree composite index column order, covering indexes, `EXPLAIN ANALYZE` | Index-only scans, range + equality predicate ordering, visibility maps, why `SELECT *` defeats covering indexes |
 | **Columnar & Tick Storage** | Row-store vs column-store, Parquet compression/encoding (RLE, delta, dictionary) | Partitioning by date/symbol, predicate & projection pushdown, ClickHouse / DuckDB / kdb+ design tradeoffs |

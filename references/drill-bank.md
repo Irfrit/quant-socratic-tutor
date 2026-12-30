@@ -3,7 +3,7 @@
 Ready-to-deploy, battle-tested Socratic probes spanning Modern C++, Lock-Free
 Concurrency, CPU/Linux Performance, Fast Python/FFI, Market Microstructure, and
 Time-Series/SQL. Use these directly or adapt them to the learner's current
-subskill and mode (`Foundations` vs `Practitioner`).
+subskill and `0–5` level.
 
 **Rule:** Never show the "Hidden Trap" or "Devil's Advocate" section upfront—ask
 only the probing question first!
