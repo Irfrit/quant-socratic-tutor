@@ -90,9 +90,15 @@ run_asm() {
   if [ "$KEEP_EXCEPTIONS" -eq 0 ]; then
     extra_flags+=(-fno-exceptions -fno-rtti)
   fi
-  extra_flags+=("${EXTRA_FLAGS[@]}")
-  echo "=== ASM [$cc -std=$STD ${extra_flags[*]} ${ARCH_FLAGS[*]:-}] ==="
-  "$cc" "-std=$STD" "${WARN_FLAGS[@]}" "${extra_flags[@]}" "${ARCH_FLAGS[@]}" "$SRC" -o "$asm_file"
+  if [ "${#EXTRA_FLAGS[@]}" -gt 0 ]; then
+    extra_flags+=("${EXTRA_FLAGS[@]}")
+  fi
+  local hdr="$cc -std=$STD ${extra_flags[*]}"
+  if [ "${#ARCH_FLAGS[@]}" -gt 0 ]; then
+    hdr+=" ${ARCH_FLAGS[*]}"
+  fi
+  echo "=== ASM [$hdr] ==="
+  "$cc" "-std=$STD" "${WARN_FLAGS[@]}" "${extra_flags[@]}" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} "$SRC" -o "$asm_file"
   filter_asm "$asm_file"
 }
 
@@ -135,9 +141,18 @@ run_mca() {
   fi
   local asm_file="$TMPDIR/${cc}_mca.s"
   local extra_flags=(-O3 -DNDEBUG -S -fno-asynchronous-unwind-tables -fno-exceptions -fno-rtti)
-  extra_flags+=("${EXTRA_FLAGS[@]}")
-  echo "=== LLVM-MCA THROUGHPUT [$cc -std=$STD ${ARCH_FLAGS[*]:-}] ==="
-  "$cc" "-std=$STD" "${extra_flags[@]}" "${ARCH_FLAGS[@]}" "$SRC" -o "$asm_file"
+  if [ "${#EXTRA_FLAGS[@]}" -gt 0 ]; then
+    extra_flags+=("${EXTRA_FLAGS[@]}")
+  fi
+  local hdr="$cc -std=$STD"
+  if [ "${#ARCH_FLAGS[@]}" -gt 0 ]; then
+    hdr+=" ${ARCH_FLAGS[*]}"
+  fi
+  if [ "${#EXTRA_FLAGS[@]}" -gt 0 ]; then
+    hdr+=" ${EXTRA_FLAGS[*]}"
+  fi
+  echo "=== LLVM-MCA THROUGHPUT [$hdr] ==="
+  "$cc" "-std=$STD" "${extra_flags[@]}" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} "$SRC" -o "$asm_file"
   llvm-mca -timeline=false "$asm_file" | head -n 45
 }
 

@@ -7,9 +7,10 @@ description: >-
   performance, high-performance Python (NumPy/Polars/Arrow/nanobind/CPython),
   market microstructure and trading systems (LOB, matching engines, protocols,
   risk, backtest pitfalls), floating-point numerics, time-series storage/SQL, and
-  quant dev interview math and systems design. Enforces authoritative primary sources (cppreference, WG21,
-  godbolt.org, canonical engineering texts), live compiler/asm/sanitizer
-  verification, and Socratic interactive diagrams, animations, and short videos.
+  quant dev interview math and systems design. Enforces authoritative primary
+  sources (cppreference, WG21, godbolt.org, canonical engineering texts), live
+  compiler/asm/sanitizer verification, and Socratic interactive diagrams,
+  animations, and short videos.
   Trigger phrases: 'teach me quant dev', 'drill me on low-latency C++', 'tutor me
   on lock-free / order books / market microstructure / fast Python', 'quiz me for
   quant interviews', 'help me master C++ memory ordering'. Do NOT use for one-off
@@ -68,7 +69,7 @@ Render as a lightweight plain-text map after every level change and on
 `"show progress"`:
 
 ```text
-Track: Lock-Free C++ & Memory Model         overall: ██████░░░░ 56%
+Track: Lock-Free C++ & Memory Model         overall: █████░░░░░ 50%
 -------------------------------------------------------------------
 Atomics & happens-before       [████████░░]  4/5  * independent
 Release / acquire & TSO vs ARM [██████░░░░]  3/5  <- current focus

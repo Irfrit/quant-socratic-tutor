@@ -46,15 +46,15 @@ only the probing question first!
 ### Drill C5 — Floating-Point Drift, Kahan & `-ffast-math` (L2–L4)
 - **Snippet:**
   ```cpp
-  #include <vector>
+  #include <span>
 
-  double naive_sum(const std::vector<double>& xs) {
+  double naive_sum(std::span<const double> xs) noexcept {
       double s = 0.0;
       for (double x : xs) s += x;
       return s;
   }
 
-  double kahan_sum(const std::vector<double>& xs) {
+  double kahan_sum(std::span<const double> xs) noexcept {
       double s = 0.0, c = 0.0;
       for (double x : xs) {
           double y = x - c;
