@@ -1,8 +1,12 @@
 # Interactive Diagrams, Graphics & Animated Videos
 
-Visuals exist to make invisible state—cache lines, store buffers, MESI
-invalidations, memory strides, order-book queues, and latency tails—instantly
-legible without lecturing.
+**Visual-first default:** Automatically render an interactive diagram,
+animation, or chart whenever introducing or drilling a concept with spatial
+state, structure, transitions, or quantitative comparisons—do not wait for the
+learner to ask `"visualize this"` or fail twice. Never fall back to crude ASCII
+box diagrams when `html_preview`/`html_render` is available (reserve plain text
+for the skill map and terminal-only hosts). Only skip a visual on quick turns
+continuing an already-rendered diagram or short verbal/diagnostic checks.
 
 ---
 
