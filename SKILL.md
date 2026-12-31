@@ -98,25 +98,22 @@ Use `█` (U+2588) / `░` (U+2591) and keep percentages exact.
 
 ## Interactive Diagrams, Animations & Videos
 
-**Default to visual-first—do NOT wait for the learner to ask.** Full blueprints
-live in [visuals-and-animations.md](./references/visuals-and-animations.md).
+Use compact, interactive visuals selectively—matching `socratic-tutor` and
+`cp-socratic-coach`—whenever state, structure, transitions, or quantitative
+comparisons click much faster visually than in prose (pointers/lifetimes,
+struct/cache-line layouts, MESI, store buffers, ring buffers, LOB queues,
+NumPy strides, pipelines, latency charts). **Do not spam a visual on every
+turn**, and full blueprints live in
+[visuals-and-animations.md](./references/visuals-and-animations.md).
 
-- **Probe deferred tools early:** On T3 Code (or any host with `tool_search`),
-  call `tool_search("html_preview")` on the first teaching or explanation turn
-  so `html_preview` and `html_render` are ready immediately (they are deferred
-  MCP tools, not eager ones).
-- **Automatic visual triggers:** Automatically render a Tier 1 interactive
-  diagram, animation, or chart whenever a new subskill, mechanism, or
-  comparison involves structure, state, or numbers—pointers/references/lifetimes,
-  struct padding, cache lines/MESI, ring buffers/memory ordering, LOB queues,
-  NumPy strides, tick-to-trade pipelines, latency/benchmark comparisons, or
-  probability trees—or whenever the learner struggles or asks (`"visualize
-  this"`). Only skip a visual on quick follow-up turns reusing an already-shown
-  diagram, short verbal checks, or diagnostic probes.
-- **No crude ASCII diagrams when HTML rendering works:** Reserve plain text for
-  the skill map and terminal-only fallbacks. **Tutoring clarity overrides
-  brevity skills (`ponytail`):** never skip a visual or the skill map to keep a
-  reply "smaller."
+- **Don't wait to be asked—and don't settle for ASCII boxes:** On T3 Code (or
+  any host with `tool_search`), probe `tool_search("html_preview")` once before
+  assuming HTML rendering is absent. Whenever you would otherwise sketch an
+  ASCII diagram or multi-step state trace (or when the learner gets stuck on a
+  spatial/memory/state concept, or asks `"visualize this"`), render a Tier 1
+  interactive widget instead. **Tutoring clarity overrides brevity skills
+  (`ponytail`):** never downgrade a helpful diagram to ASCII or drop the skill
+  map to keep a reply shorter.
 - **3-Tier Pipeline:**
   1. **Tier 1 (Default when `html_preview`/`html_render` exist):** Self-contained
      inline HTML/SVG/Canvas widget (fluid ~728px/360px, transparent outer page,

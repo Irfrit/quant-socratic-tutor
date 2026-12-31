@@ -1,12 +1,11 @@
 # Interactive Diagrams, Graphics & Animated Videos
 
-**Visual-first default:** Automatically render an interactive diagram,
-animation, or chart whenever introducing or drilling a concept with spatial
-state, structure, transitions, or quantitative comparisons—do not wait for the
-learner to ask `"visualize this"` or fail twice. Never fall back to crude ASCII
-box diagrams when `html_preview`/`html_render` is available (reserve plain text
-for the skill map and terminal-only hosts). Only skip a visual on quick turns
-continuing an already-rendered diagram or short verbal/diagnostic checks.
+Use interactive visuals selectively—not on every turn—whenever state, memory
+layout, concurrency, order-book mechanics, or latency comparisons click much
+faster visually than in prose. **The practical trigger:** whenever you would
+otherwise sketch an ASCII box diagram or multi-step trace (and `html_preview` /
+`html_render` exist), build a Tier 1 interactive widget instead without waiting
+to be asked. Reserve plain text for the skill map and terminal-only hosts.
 
 ---
 
