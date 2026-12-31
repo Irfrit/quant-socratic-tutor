@@ -11,13 +11,15 @@ legible without lecturing.
 When `html_preview` and `html_render` are available (e.g., T3 Code), build a
 self-contained inline HTML widget (`<style>` + `<script>`, zero external CDNs).
 
-**Host capability check:** `html_preview`/`html_render` are T3 Code tools. If
-the current harness has no HTML preview tool (Codex CLI, Claude Code, Gemini
-CLI, a plain terminal), do NOT pretend to render a widget and do NOT dump raw
-HTML into chat: write a self-contained `.html` file into the scratch/workspace
-directory and give its path (or link) for the user to open in a browser, or drop
-straight to Tier 3 ASCII/Mermaid. Tier 2 `.mp4` export works anywhere `ffmpeg`
-is installed.
+**Host capability check (check deferred tools first!):** `html_preview` and
+`html_render` are **deferred MCP tools** on T3 Code—they will NOT appear in your
+eager tool list until you call `tool_search("html_preview")`. Always probe
+`tool_search` first when `tool_search` exists! Only if `tool_search` is absent
+or reports no `html_preview` tool (e.g., Codex CLI, Claude Code, Gemini CLI, a
+plain terminal), do NOT pretend to render a widget and do NOT dump raw HTML into
+chat: write a self-contained `.html` file into the scratch/workspace directory
+and give its path for the user to open in a browser, or drop straight to Tier 3
+ASCII/Mermaid. Tier 2 `.mp4` export works anywhere `ffmpeg` is installed.
 
 ### Strict Host Layout & Theme Rules
 - **Fluid width:** Designed cleanly for ~728px desktop and ~360px mobile.
@@ -38,21 +40,23 @@ is installed.
 - **Live Telemetry Badges:** Cache-line invalidations count, L1 misses, cycles, spread/midprice, queue position, refcount, or sequence number.
 - **Bottom Callout Bar:** 1–2 crisp sentences explaining what changed on the active step (no spoilers when probing!).
 
-### 6 High-Value Quant Visual Blueprints
+### 7 High-Value Quant & C++ Visual Blueprints
 
-1. **Cache Line & False Sharing / MESI Animator:**
+1. **Pointers, References, `const` Placement & Stack/Static Lifetime Explorer:**
+   - Stack frame boxes (`main` vs `foo`) + Static Data Segment box with live arrow connectors (`pp -> p -> v = 42`), toggleable parameter modes (`const int* p` copy vs `const int*& p` alias vs `const int* const& p` read-only alias vs `const int** pp`), and a lifetime stepper showing `local` dying on return (dangling UB) vs `static` surviving.
+2. **Cache Line & False Sharing / MESI Animator:**
    - Render a 64-byte bar divided into 8-byte slots (`0x00..0x3F`) plus Core 0 L1d and Core 1 L1d cards with live MESI state pills (`M`, `E`, `S`, `I`).
    - Animate Core 0 writing `head` (`0x00`) → RFO invalidates Core 1's entire 64B line → Core 1 stalls updating `tail` (`0x08`). Toggle `alignas(64)` to split into two independent cache lines (`0x00..0x3F`, `0x40..0x7F`).
-2. **SPSC Ring Buffer & Store-Buffer Reordering Stepper:**
+3. **SPSC Ring Buffer & Store-Buffer Reordering Stepper:**
    - Circular or linear slot strip (`buf[0..7]`) with `head` (consumer) and `tail` (producer) pointers, plus a `Core 0 Store Buffer` box showing buffered writes not yet visible to Core 1 until release/acquire synchronization.
-3. **Limit Order Book (LOB) Price-Time Matching Simulator:**
+4. **Limit Order Book (LOB) Price-Time Matching Simulator:**
    - Stacked Ask ladder (descending red/destructive depth bars) above Bid ladder (descending green/success depth bars), FIFO order pills (`#101: 200`, `#104: 500`) inside each price level, live `Best Bid / Best Ask / Spread / Mid` badges, and step buttons for incoming Limit, IOC, Market, and Cancel-Replace events.
-4. **Struct Padding & AoS vs SoA / SIMD Lane Explorer:**
+5. **Struct Padding & AoS vs SoA / SIMD Lane Explorer:**
    - Byte-grid showing fields vs hatched padding bytes (`sizeof`, `alignof`, wasted %).
    - Toggle `AoS` vs `SoA` to highlight how a 4-wide AVX2 `float64` load pulls 4 useful prices in one 32B vector load vs striding across unrelated fields.
-5. **Python / NumPy Strides & Zero-Copy View Explorer:**
+6. **Python / NumPy Strides & Zero-Copy View Explorer:**
    - Flat 1D backing buffer on the bottom + 2D logical grid on top; clicking a cell `(r, c)` highlights `offset = r * stride[0] + c * stride[1]` in the flat buffer, contrasting contiguous C-order scan vs strided transpose/column slice and `base is None` (copy) vs shared buffer (view).
-6. **Tick-to-Trade Pipeline & Tail Latency Breakdown:**
+7. **Tick-to-Trade Pipeline & Tail Latency Breakdown:**
    - Horizontal stage cards (`NIC -> Feed Parse -> LOB Update -> Signal -> Pre-Trade Risk -> Order Encode -> NIC`) with a toggle between `p50 (3.2 µs)` and `p99.99 (185 µs)` spotlighting the exact jitter source (page fault, IRQ, lock contention, or GC pause).
 
 ### Socratic No-Spoiler Rule

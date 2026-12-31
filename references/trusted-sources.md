@@ -7,6 +7,44 @@ engineering references and empirical compiler/hardware verification.
 
 ---
 
+## 0. Non-Negotiable Code & Numerical Standards
+
+- **Modern C++20/23/26:**
+  - Prefer `std::span`, `std::string_view`, `std::bit_cast`, `std::expected`,
+    `concepts`/`requires`, `constexpr`/`consteval`, `[[no_unique_address]]`,
+    explicit `std::memory_order`, `alignas(64)` /
+    `std::hardware_destructive_interference_size`, and flat contiguous storage.
+  - All C++ examples must be UB-free and clean under
+    `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow`.
+  - **Never teach or emit:** `volatile` for thread sync, `reinterpret_cast` type
+    punning, raw owning `new`/`delete`, `std::endl` on hot paths, `rand()`,
+    pointer-chasing `std::map`/`std::list` on hot paths without analyzing cache
+    cost, or floating-point (`double`/`float`) keys for exchange prices/qty.
+- **Modern High-Performance Python (3.12+):**
+  - Use modern typing (`X | Y`, `collections.abc`, `Protocol`,
+    `dataclass(slots=True)`), zero-copy views (`memoryview`, NumPy strides,
+    Polars/Apache Arrow), `nanobind` or buffer-protocol FFI for C++ hot paths,
+    `time.perf_counter_ns` / `dis` / `cProfile` / `py-spy` for profiling, and
+    strict point-in-time / zero-lookahead hygiene in backtests.
+  - **Never teach or emit:** `df.iterrows()` on numerical paths, claiming
+    `.apply()` is vectorized, ignoring GIL vs free-threaded (PEP 703)
+    semantics, or silent `float` money arithmetic.
+- **Floating-Point & Numerical Correctness:**
+  - Treat `double` as IEEE-754 binary64: 53-bit significand (~15–17 significant
+    decimal digits), non-associative addition, `ulp(1e9) ≈ 1.19e-7`.
+  - `double` is acceptable for signals, volatility, statistics, and research
+    estimators; never for money, prices, quantities, or exchange keys—use scaled
+    `int64_t` (or `__int128` for sums) there.
+  - Never enable `-ffast-math` on PnL, risk, or feed-validation paths: it
+    implies `-ffinite-math-only` (deletes `std::isfinite`/NaN checks),
+    `-fno-signed-zeros`, and `-fassociative-math` (reassociates reductions,
+    destroys Kahan compensation, changes results across compilers/flags).
+  - For long mixed-sign sums use Kahan/Neumaier or pairwise summation; use
+    `std::fma` where FMA is intended (and note `-ffp-contract=fast` changes
+    results); validate market-data inputs with `std::isfinite`.
+
+---
+
 ## 1. Empirical Verification & Inspection Tools (First Choice)
 
 | Tool | URL / Local Equivalent | Use For |

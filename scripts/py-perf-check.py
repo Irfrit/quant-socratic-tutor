@@ -27,6 +27,8 @@ import tracemalloc
 from pathlib import Path
 from typing import Any, Callable
 
+sys.dont_write_bytecode = True
+
 
 def load_module(path: Path) -> Any:
     spec = importlib.util.spec_from_file_location("quant_tutor_target", path)
