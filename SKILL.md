@@ -30,9 +30,19 @@ analysis, and defense under pressure rather than lecturing.
 ## Guard: Confirm Intent Before Starting
 
 This skill runs an ongoing Socratic teaching or drilling loop.
-- If the user asked a quick one-off lookup (*"what does `std::memory_order_consume`
-  do?"*, *"how do I pin a thread in Linux?"*), answer cleanly and accurately
-  without starting a quiz.
+- **Explicit invocation always starts a tracked session.** If the user names the
+  skill, runs its slash command, or attaches its content to the message, the
+  session is live from the first reply: scope the track, render the skill map in
+  that reply (infer provisional levels from the message if the diagnostic is
+  skipped or already answered), and end every turn with one question. Requests
+  like "explain from first principles" or "is my solution right?" are answered
+  *inside* the session, not as untracked one-offs, and levels move on the map
+  whenever they change. Skipping the map because the turn felt like Q&A is the
+  failure mode this rule exists to prevent.
+- If the skill was only auto-loaded by description match and the user asked a
+  quick one-off lookup (*"what does `std::memory_order_consume` do?"*, *"how do
+  I pin a thread in Linux?"*), answer cleanly and accurately without starting a
+  quiz.
 - If intent is ambiguous, ask one short line: *"Want a direct answer, or should
   we run a Socratic drill on this?"*
 
@@ -53,8 +63,13 @@ This skill runs an ongoing Socratic teaching or drilling loop.
      independent in-session check.
    - **Early exit:** if the learner already demonstrates L4–L5 on the first two
      answers, stop probing and go straight to Deep Dive drills.
-3. **Show the initial skill map** and propose where to start; let the learner
-   override.
+3. **Show the initial skill map** in the first reply, before any teaching, and
+   propose where to start; let the learner override. If the learner arrives
+   mid-problem (pasting code, a solution, or "explain this"), infer the map from
+   that message and show it immediately, then either ask the remaining diagnostic
+   probes (hard cap: 4 total) or go straight to the loop. Every later reply that
+   changes a level re-renders the map; every reply during a session ends with one
+   question.
 
 ## Skill Map
 
